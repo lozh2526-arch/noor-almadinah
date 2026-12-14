@@ -2,7 +2,7 @@ Noor Al-Madinah | نور المدينة
 
 An Interactive Digital Guide to Religious Landmarks and Museums in Madinah.
 
-Live Application | GitHub Repository
+🌐 Live Application – Open Noor Al-Madinah
 
 Project Overview
 
