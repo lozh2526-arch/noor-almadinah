@@ -1,0 +1,13 @@
+:root {
+  --green: #1A3B2B;
+  --gold: #D6C29A;
+  --ivory: #FAF2E5;
+  --brown: #746B5D;
+  --white: #F5EBD9;
+  --text: #292820;
+
+  --radius: 16px;
+  --shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+
+  --font: "Thmanyah Sans", sans-serif;
+}

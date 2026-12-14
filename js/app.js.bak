@@ -1,0 +1,269 @@
+(function (global) {
+  'use strict';
+
+  const app = global.NoorApp;
+  const content = document.getElementById('app-content');
+  const nav = document.getElementById('app-nav');
+
+  const FAVORITES_KEY = 'noor_almadinah_favorites';
+  const RATINGS_KEY = 'noor_almadinah_ratings';
+
+  let activeTab = 'home';
+  let selectedPlace = null;
+
+  function readStorage(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(key)) || fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  let favoriteIds = readStorage(FAVORITES_KEY, []);
+  let ratings = readStorage(RATINGS_KEY, {});
+
+  function saveFavorites() {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteIds));
+  }
+
+  function saveRatings() {
+    localStorage.setItem(RATINGS_KEY, JSON.stringify(ratings));
+  }
+
+  function toggleFavorite(id) {
+    if (favoriteIds.includes(id)) {
+      favoriteIds = favoriteIds.filter(item => item !== id);
+    } else {
+      favoriteIds.push(id);
+    }
+
+    saveFavorites();
+    render();
+  }
+
+  function openDetails(place) {
+    selectedPlace = place;
+    renderDetails();
+  }
+
+  function renderDetails() {
+    const place = selectedPlace;
+    if (!place) return;
+
+    const rating = ratings[place.id] || 0;
+
+    content.innerHTML = `
+      <button class="back-btn" id="back-btn">← رجوع</button>
+
+      ${place.image ? `<img class="detail-image" src="${place.image}" alt="${place.name}">` : ''}
+
+      <header class="detail-header">
+        <h1>${place.name}</h1>
+      </header>
+
+      <section class="detail-story">
+        <h2>قصة المكان</h2>
+        <p>${place.description || 'ستضاف قصة هذا المعلم قريباً.'}</p>
+      </section>
+
+      <section class="detail-location">
+        <h2>الموقع</h2>
+        <p>${place.location || 'المدينة المنورة'}</p>
+        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + ' المدينة المنورة')}" target="_blank" rel="noopener">عرض الموقع على خرائط Google</a>
+      </section>
+
+      <section class="detail-rating">
+        <h2>قيّم زيارتك</h2>
+        <div class="rating-stars" id="rating-stars" dir="ltr">
+          ${[1, 2, 3, 4, 5].map(number => `
+            <button class="star-btn"
+              data-rating="${number}"
+              aria-label="تقييم ${number} من 5">
+              ${number <= rating ? '★' : '☆'}
+            </button>
+          `).join('')}
+        </div>
+        <p id="rating-message">
+          ${rating ? `قيّمت هذا المكان بـ ${rating} من 5` : 'ما رأيك بهذا المكان؟'}
+        </p>
+      </section>
+    `;
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      selectedPlace = null;
+      render();
+    });
+
+    document.querySelectorAll('.star-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        ratings[place.id] = Number(button.dataset.rating);
+        saveRatings();
+        renderDetails();
+      });
+    });
+  }
+
+  function renderFavorites() {
+    const places = [
+      ...app.data.getLandmarks(),
+      ...app.data.getMuseums()
+    ].filter(place => favoriteIds.includes(place.id));
+
+    content.innerHTML = `
+      <h1>المفضلة</h1>
+      <div class="places-list"></div>
+      ${places.length === 0 ? '<p>لم تضف أي مكان إلى المفضلة بعد.</p>' : ''}
+    `;
+
+    const list = content.querySelector('.places-list');
+
+    places.forEach(place => {
+      list.appendChild(app.components.placeCard.create(place, {
+        isFavorite: true,
+        onSelect: openDetails,
+        onFavorite: toggleFavorite
+      }));
+    });
+  }
+
+  function renderMuseums() {
+    const museums = app.data.getMuseums();
+
+    content.innerHTML = `
+      <header class="home-header">
+        <h1>المتاحف</h1>
+        <p class="home-tagline">اكتشف حكايات متاحف المدينة المنورة</p>
+      </header>
+      <section class="landmarks-section">
+        <div class="places-list"></div>
+      </section>
+    `;
+
+    const list = content.querySelector('.places-list');
+
+    museums.forEach(museum => {
+      list.appendChild(app.components.placeCard.create(museum, {
+        isFavorite: favoriteIds.includes(museum.id),
+        onSelect: openDetails,
+        onFavorite: toggleFavorite
+      }));
+    });
+  }
+
+
+  function renderMap() {
+    const places = [
+      ...app.data.getLandmarks(),
+      ...app.data.getMuseums()
+    ];
+
+    content.innerHTML = `
+      <h1>خريطة المدينة</h1>
+      <p>استكشف مواقع المعالم والمتاحف في المدينة المنورة.</p>
+
+      <iframe
+        title="خريطة المدينة المنورة"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=39.55%2C24.35%2C39.75%2C24.55&layer=mapnik"
+        style="width:100%; height:320px; border:0; border-radius:12px;"
+        loading="lazy">
+      </iframe>
+
+      <h2>الأماكن</h2>
+      <div class="places-list">
+        ${places.map(place => `
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + ' المدينة المنورة')}"
+             target="_blank" rel="noopener"
+             style="display:block; padding:12px; margin:8px 0; border:1px solid #D6C29A; border-radius:10px; color:inherit; text-decoration:none;">
+            ${place.name} ←
+          </a>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderMore() {
+    content.innerHTML = `
+      <h1>المزيد</h1>
+      <p>نور المدينة – دليلك لاكتشاف حكايات المدينة المنورة.</p>
+
+      <div class="more-options">
+        <details>
+          <summary>عن التطبيق</summary>
+          <p>نور المدينة دليل ثقافي يهدف إلى تعريف الزوار بمعالم المدينة المنورة ومتاحفها وأماكنها التاريخية، والتعرّف على حكاياتها ومكانتها.</p>
+        </details>
+
+        <details>
+          <summary>تواصل معنا</summary>
+          <p>نسعد بآرائكم وملاحظاتكم ومقترحاتكم لتطوير نور المدينة. سيتم إضافة وسيلة التواصل قريبًا.</p>
+        </details>
+
+        <details>
+          <summary>مشاركة التطبيق</summary>
+          <p>شارك نور المدينة مع من يرغب في اكتشاف معالم المدينة المنورة.</p>
+          <button id="share-app" type="button">مشاركة التطبيق</button>
+          <p id="share-status" aria-live="polite"></p>
+        </details>
+      </div>
+    `;
+
+    const shareButton = content.querySelector('#share-app');
+    shareButton.addEventListener('click', async () => {
+      const shareData = {
+        title: 'نور المدينة',
+        text: 'اكتشف معالم المدينة المنورة وحكاياتها مع تطبيق نور المدينة.',
+        url: window.location.href
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else {
+          await navigator.clipboard.writeText(shareData.url);
+          content.querySelector('#share-status').textContent =
+            'تم نسخ رابط التطبيق.';
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          content.querySelector('#share-status').textContent =
+            'تعذرت المشاركة حاليًا.';
+        }
+      }
+    });
+  }
+
+  function render() {
+    if (selectedPlace) {
+      renderDetails();
+      return;
+    }
+
+    if (activeTab === 'home') {
+      app.views.renderHomeView(content, {
+        favoriteIds,
+        onSelect: openDetails,
+        onFavorite: toggleFavorite
+      });
+    } else if (activeTab === 'favorites') {
+      renderFavorites();
+    } else if (activeTab === 'museums') {
+      renderMuseums();
+    } else if (activeTab === 'map') {
+      renderMap();
+    } else {
+      renderMore();
+    }
+
+    app.components.bottomNav.render(nav, activeTab, tab => {
+      activeTab = tab;
+      selectedPlace = null;
+      render();
+    });
+  }
+
+  function init() {
+    render();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+})(window);

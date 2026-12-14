@@ -1,0 +1,37 @@
+(function (global) {
+  'use strict';
+
+  global.NoorApp = global.NoorApp || {};
+  global.NoorApp.views = global.NoorApp.views || {};
+
+  function renderHomeView(container, options = {}) {
+    const landmarks = global.NoorApp.data.getLandmarks();
+    const favorites = options.favoriteIds || [];
+
+    container.innerHTML = `
+      <header class="home-header">
+        <p class="home-tagline">لكل مكان حكاية ولكل حكاية نور</p>
+      </header>
+
+      <section class="landmarks-section">
+        <h2>معالم المدينة المنورة</h2>
+        <div class="places-list"></div>
+      </section>
+    `;
+
+    const list = container.querySelector('.places-list');
+
+    landmarks.forEach(place => {
+      const card = global.NoorApp.components.placeCard.create(place, {
+        isFavorite: favorites.includes(place.id),
+        onSelect: options.onSelect,
+        onFavorite: options.onFavorite
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  global.NoorApp.views.renderHomeView = renderHomeView;
+
+})(window);

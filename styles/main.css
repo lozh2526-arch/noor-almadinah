@@ -1,0 +1,513 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  direction: rtl;
+  background: var(--ivory);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+#app {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 90px;
+}
+
+#app-content {
+  padding: 16px;
+}
+
+h1, h2, h3 {
+  color: var(--green);
+}
+
+.place-card {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "image image"
+    "info favorite";
+  align-items: center;
+  gap: 12px;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin: 12px 0;
+  box-shadow: var(--shadow);
+}
+
+.place-card-image {
+  grid-area: image;
+  display: block;
+  width: 100%;
+  height: 155px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--gold);
+}
+
+.place-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.place-card-info {
+  grid-area: info;
+  min-width: 0;
+}
+
+.place-card h3 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+
+.place-card p {
+  color: var(--brown);
+  font-size: 13px;
+  margin: 0;
+}
+
+.favorite-btn {
+  grid-area: favorite;
+  border: none;
+  background: transparent;
+  color: var(--green);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.detail-image {
+  display: block;
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin: 12px 0 16px;
+}
+
+#app-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  background: var(--white);
+  display: flex;
+  justify-content: space-around;
+  padding: 14px 5px;
+  box-shadow: 0 -3px 12px rgba(0,0,0,.08);
+  z-index: 100;
+}
+
+.nav-item {
+  border: none;
+  background: transparent;
+  color: var(--brown);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 8px;
+  border-radius: 20px;
+}
+
+button {
+  font-family: inherit;
+}
+
+
+/* تثبيت حجم الصور داخل بطاقات المعالم والمتاحف */
+#app-content .places-list .place-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    "image image"
+    "info favorite" !important;
+  width: 100%;
+  overflow: hidden;
+}
+
+#app-content .places-list .place-card .place-card-image {
+  grid-area: image !important;
+  width: 100% !important;
+  height: 150px !important;
+  max-height: 150px !important;
+  overflow: hidden !important;
+}
+
+#app-content .places-list .place-card .place-card-image img {
+  display: block !important;
+  width: 100% !important;
+  height: 150px !important;
+  max-height: 150px !important;
+  object-fit: cover !important;
+}
+
+#app-content .places-list .place-card .place-card-info {
+  grid-area: info !important;
+  min-width: 0;
+}
+
+#app-content .places-list .place-card .favorite-btn {
+  grid-area: favorite !important;
+}
+
+.back-btn {
+  position: sticky;
+  top: 8px;
+  z-index: 200;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.detail-image {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+  margin: 12px 0;
+}
+
+.detail-rating {
+  text-align: center;
+  padding: 16px 0 24px;
+}
+
+.rating-stars {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.star-btn {
+  font-size: 30px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+#rating-message {
+  margin-top: 8px;
+}
+
+.detail-story,
+.detail-location {
+  margin: 18px 0;
+  line-height: 1.8;
+}
+
+.detail-story h2,
+.detail-location h2 {
+  margin-bottom: 8px;
+}
+
+.detail-header {
+  text-align: center;
+  margin: 16px 0;
+}
+
+.detail-header h1 {
+  font-size: 24px;
+  line-height: 1.5;
+}
+
+/* تنسيق صفحات تفاصيل المعالم والمتاحف */
+.detail-header {
+  text-align: center;
+  margin: 16px 4px 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gold);
+}
+
+.detail-header h1 {
+  color: var(--green);
+  font-size: 24px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.detail-story {
+  margin: 0 4px;
+  padding: 0 4px 20px;
+  line-height: 1.9;
+  border-bottom: 1px solid var(--gold);
+}
+
+.detail-story h2,
+.detail-location h2,
+.detail-rating h2 {
+  color: var(--green);
+  font-size: 20px;
+  margin: 0 0 10px;
+}
+
+.detail-story p,
+.detail-location p {
+  color: var(--text);
+  line-height: 1.9;
+  margin: 0;
+}
+
+.detail-location {
+  position: relative;
+  margin: 14px 0 12px;
+  padding: 16px 18px 16px 48px;
+  background: var(--white);
+  border-radius: 20px;
+  line-height: 1.8;
+}
+
+.detail-location::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 28px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.detail-location a {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--brown);
+  font-size: 13px;
+}
+
+.detail-rating {
+  text-align: center;
+  margin: 12px 0 20px;
+  padding: 16px;
+  background: var(--white);
+  border-radius: 20px;
+}
+
+.detail-rating h2 {
+  margin-bottom: 12px;
+}
+
+.rating-stars {
+  justify-content: center;
+  gap: 10px;
+}
+
+.star-btn {
+  color: var(--green);
+  font-size: 30px;
+}
+
+#rating-message {
+  margin: 8px 0 0;
+  color: var(--brown);
+  font-size: 14px;
+}
+
+
+/* الشريط السفلي - تصميم محدّث */
+#app-nav {
+  bottom: 12px;
+  left: 50%;
+  width: calc(100% - 32px);
+  max-width: 600px;
+  padding: 8px 4px;
+  border-radius: 40px;
+  border: 1px solid rgba(116, 107, 93, 0.18);
+  direction: ltr;
+  justify-content: space-around;
+  align-items: stretch;
+  background: var(--white);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.12);
+}
+
+.nav-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 2px;
+  border-radius: 0;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  direction: rtl;
+}
+
+.nav-item + .nav-item {
+  border-left: 1px solid rgba(116, 107, 93, 0.35);
+}
+
+.nav-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 29px;
+  line-height: 1;
+  color: var(--green);
+  background: transparent;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-item.active .nav-icon {
+  background: var(--green);
+  color: var(--ivory);
+}
+
+.nav-item.active {
+  color: var(--green);
+}
+
+
+/* تصميم صفحة المزيد */
+#app-content:has(.more-options) {
+  padding: 20px 16px 110px;
+}
+
+#app-content:has(.more-options) > h1 {
+  text-align: center;
+  font-size: 25px;
+  margin: 12px 0 10px;
+}
+
+#app-content:has(.more-options) > p {
+  text-align: center;
+  color: var(--brown);
+  line-height: 1.8;
+  margin: 0 0 30px;
+}
+
+.more-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.more-options details {
+  background: var(--white);
+  border: 1px solid rgba(116, 107, 93, 0.16);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.06);
+}
+
+.more-options summary {
+  color: var(--green);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.more-options summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-options summary::after {
+  content: "＋";
+  font-size: 21px;
+  color: var(--brown);
+}
+
+.more-options details[open] summary::after {
+  content: "−";
+}
+
+.more-options details p {
+  color: var(--brown);
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 16px 0 0;
+}
+
+.more-options #share-app {
+  margin-top: 16px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--green);
+  color: var(--ivory);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+
+
+/* خلفية أفق المدينة */
+#app {
+  position: relative;
+  isolation: isolate;
+}
+
+#app::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 230px;
+  background: url("../assets/skyline-bottom.jpeg") center bottom / 100% 100% no-repeat;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app-content {
+  position: relative;
+  z-index: 1;
+}
+
+#app-nav {
+  z-index: 100;
+}
+
+
+
+/* الفاصل الزخرفي */
+.ornamental-divider {
+  width: 100%;
+  height: 58px;
+  margin: 8px auto 14px;
+  background-image: url("../assets/divider-arch.jpeg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% auto;
+}
+
+
+/* توحيد عناوين الصفحات */
+#app-content > h1,
+#app-content > p {
+  text-align: center;
+}
+
+.map-places-header {
+  text-align: center;
+  margin: 20px 4px 14px;
+}
+
+.map-places-header h2 {
+  color: var(--green);
+  font-size: 22px;
+  margin: 0;
+}
+
+.map-places-header .ornamental-divider {
+  margin-top: 8px;
+}
